@@ -1,9 +1,12 @@
 package com.v2ray.ang.ui.main
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -13,6 +16,7 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,9 +29,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.ui.compose.LocalDarkTheme
@@ -62,6 +70,8 @@ fun MainScreen(
     var showRemoveConfirm by rememberSaveable(stateSaver = ServerDeleteTarget.Saver) {
         mutableStateOf<ServerDeleteTarget?>(null)
     }
+    // هر بار تست اتصال زده بشه، کره دوباره می‌چرخه و لوکیشن می‌گیره
+    var globeTestTick by remember { mutableStateOf(0) }
 
     var shareTarget by remember { mutableStateOf<Triple<String, ProfileItem, Boolean>?>(null) }
     val removeServer: (String, String) -> Unit = { guid, profileName ->
@@ -196,15 +206,44 @@ fun MainScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    ConnectHero(
-                        isRunning = isRunning,
-                        displayText = displayText,
-                        onToggle = { onAction(MainAction.ToggleService) },
-                        onTest = { onAction(MainAction.TestCurrentServer) },
+                    // ===== کره‌ی زمین به‌جای دایره‌ی اتصال =====
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp)
-                    )
+                            .padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        GlobeConnectButton(
+                            isRunning = isRunning,
+                            onClick = { onAction(MainAction.ToggleService) },
+                            refreshKey = globeTestTick
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = if (isRunning) "CONNECTED" else "DISCONNECTED",
+                            color = if (isRunning) Color(0xFFD8B4FE) else Color(0xFF9CA3AF),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 26.sp,
+                            letterSpacing = 4.sp
+                        )
+                        Text(
+                            text = if (isRunning) "Your connection is protected" else "Tap the globe to connect",
+                            color = Color(0xFFE5E7EB),
+                            fontSize = 15.sp
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = displayText?.toString().orEmpty(),
+                            color = Color(0xFFA1A1AA),
+                            fontSize = 13.sp,
+                            modifier = Modifier.clickable {
+                                if (isRunning) {
+                                    onAction(MainAction.TestCurrentServer)
+                                    globeTestTick++
+                                }
+                            }
+                        )
+                    }
 
                     if (groups.size > 1) {
                         GroupTabBar(
