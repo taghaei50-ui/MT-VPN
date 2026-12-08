@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.main
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -183,9 +185,11 @@ private fun ServerListPage(
                         reorderableGridState,
                         key = row.guid
                     ) { isDragging ->
-                        ReorderableGridItem(
-                            scope = this,
-                            isDragging = isDragging
+                        val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "drag")
+                        Box(
+                            Modifier
+                                .longPressDraggableHandle()
+                                .shadow(lift, RoundedCornerShape(18.dp))
                         ) { content() }
                     }
                 } else {
@@ -218,9 +222,11 @@ private fun ServerListPage(
                         reorderableState,
                         key = row.guid
                     ) { isDragging ->
-                        ReorderableListItem(
-                            scope = this,
-                            isDragging = isDragging
+                        val lift by animateDpAsState(if (isDragging) 10.dp else 0.dp, label = "drag")
+                        Box(
+                            Modifier
+                                .longPressDraggableHandle()
+                                .shadow(lift, RoundedCornerShape(18.dp))
                         ) {
                             ServerItemRow(
                                 row = row,
