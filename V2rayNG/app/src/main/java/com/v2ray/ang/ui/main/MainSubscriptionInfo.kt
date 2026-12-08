@@ -99,13 +99,7 @@ internal fun SubscriptionInfoCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(colors.primary.copy(alpha = 0.20f), colors.onSurface.copy(alpha = 0.05f))
-                )
-            )
-            .border(1.dp, colors.onSurface.copy(alpha = 0.12f), shape)
+            .glass(shape)
     ) {
         Column(
             Modifier.padding(

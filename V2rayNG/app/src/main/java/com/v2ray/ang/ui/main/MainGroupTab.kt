@@ -74,13 +74,7 @@ fun GroupTabBar(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(CircleShape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(colors.onSurface.copy(alpha = 0.10f), colors.onSurface.copy(alpha = 0.04f))
-                )
-            )
-            .border(1.dp, colors.onSurface.copy(alpha = 0.12f), CircleShape)
+            .glass(CircleShape)
     ) {
         BoxWithConstraints {
             val barPaddingPx = with(LocalDensity.current) { TAB_BAR_PADDING.roundToPx() }
@@ -176,12 +170,7 @@ private fun GroupTabItem(
         modifier = Modifier
             .bringIntoViewRequester(bringIntoView)
             .onSizeChanged { size = it }
-            .clip(CircleShape)
-            .background(
-                if (selected) Brush.verticalGradient(
-                    listOf(colors.primary.copy(alpha = 0.34f), colors.primary.copy(alpha = 0.18f))
-                ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
-            )
+            .then(if (selected) Modifier.glass(CircleShape, selected = true) else Modifier.clip(CircleShape))
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,

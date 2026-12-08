@@ -162,7 +162,9 @@ fun MainScreen(
             )
         }
     ) {
+        PastelBackground {
         Scaffold(
+            containerColor = Color.Transparent,
             contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
             topBar = {
                 MainTopBar(
@@ -317,6 +319,7 @@ fun MainScreen(
                     }
                 }
             }
+        }
         }
     }
 }
