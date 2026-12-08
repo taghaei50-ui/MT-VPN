@@ -3,6 +3,8 @@ package com.v2ray.ang.ui.main
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -206,43 +208,46 @@ fun MainScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    // ===== کره‌ی زمین به‌جای دایره‌ی اتصال =====
-                    Column(
+                    // ===== کره‌ی کوچیک کنار متن وضعیت (جمع‌وجور) =====
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         GlobeConnectButton(
                             isRunning = isRunning,
                             onClick = { onAction(MainAction.ToggleService) },
+                            globeSize = 150.dp,
                             refreshKey = globeTestTick
                         )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = if (isRunning) "CONNECTED" else "DISCONNECTED",
-                            color = if (isRunning) Color(0xFFD8B4FE) else Color(0xFF9CA3AF),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 26.sp,
-                            letterSpacing = 4.sp
-                        )
-                        Text(
-                            text = if (isRunning) "Your connection is protected" else "Tap the globe to connect",
-                            color = Color(0xFFE5E7EB),
-                            fontSize = 15.sp
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = displayText?.toString().orEmpty(),
-                            color = Color(0xFFA1A1AA),
-                            fontSize = 13.sp,
-                            modifier = Modifier.clickable {
-                                if (isRunning) {
-                                    onAction(MainAction.TestCurrentServer)
-                                    globeTestTick++
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isRunning) "CONNECTED" else "DISCONNECTED",
+                                color = if (isRunning) Color(0xFFD8B4FE) else Color(0xFF9CA3AF),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 20.sp,
+                                letterSpacing = 2.sp
+                            )
+                            Text(
+                                text = if (isRunning) "Your connection is protected" else "Tap the globe to connect",
+                                color = Color(0xFFE5E7EB),
+                                fontSize = 13.sp
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = displayText?.toString().orEmpty(),
+                                color = Color(0xFFA1A1AA),
+                                fontSize = 12.sp,
+                                modifier = Modifier.clickable {
+                                    if (isRunning) {
+                                        onAction(MainAction.TestCurrentServer)
+                                        globeTestTick++
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
 
                     if (groups.size > 1) {
