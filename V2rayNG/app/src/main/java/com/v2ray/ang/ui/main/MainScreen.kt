@@ -208,6 +208,17 @@ fun MainScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
+                    // ===== کارت شیشه‌ای سابسکریپشن: بالای صفحه، بالای کره =====
+                    val currentGroup = groups.getOrNull(pagerState.currentPage.coerceIn(0, groups.lastIndex))
+                    if (currentGroup != null && currentGroup.id.isNotEmpty()) {
+                        SubscriptionInfoCard(
+                            info = currentGroup.usageInfo,
+                            fallbackTitle = currentGroup.remarks,
+                            onOpenLink = { url -> onAction(MainAction.OpenSubscriptionLink(url)) },
+                            onRefresh = { onAction(MainAction.UpdateGroupSubscription(currentGroup.id)) }
+                        )
+                    }
+
                     // ===== کره‌ی کوچیک کنار متن وضعیت (جمع‌وجور) =====
                     Row(
                         modifier = Modifier

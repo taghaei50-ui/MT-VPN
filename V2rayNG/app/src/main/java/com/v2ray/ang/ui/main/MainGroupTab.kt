@@ -1,8 +1,8 @@
 package com.v2ray.ang.ui.main
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -20,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,9 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -56,12 +54,10 @@ private val TAB_HEIGHT = 30.dp
 private val SELECTED_TAB_MARGIN = 12.dp
 
 /**
- * Subscription group tabs: a floating rounded bar whose selected tab is a tinted pill and whose
- * server count is a small badge.
+ * تب‌های گروه سابسکریپشن: یه نوار شیشه‌ای گرد؛ تب انتخاب‌شده یه قرص بنفش پاستلی
+ * و تعداد سرورها یه نشان کوچیکه.
  *
- * While all tabs fit, they share the bar width equally (like Telegram's folder tabs); once they
- * no longer fit, they keep their natural width and the bar scrolls horizontally, keeping the
- * selected tab in view.
+ * تا وقتی همه‌ی تب‌ها جا بشن، عرض رو مساوی تقسیم می‌کنن؛ وگرنه نوار اسکرول می‌خوره.
  */
 @Composable
 fun GroupTabBar(
@@ -73,17 +69,18 @@ fun GroupTabBar(
 ) {
     val selectedIndex = selectedTabIndex.coerceIn(0, groups.lastIndex)
     val colors = MaterialTheme.colorScheme
-    // The plain surface color equals the screen background in dark mode, so the bar needs its own tone there.
-    val dark = colors.surface.luminance() < 0.5f
 
-    Surface(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        shape = CircleShape,
-        color = if (dark) colors.surfaceContainerHigh else colors.surface,
-        border = BorderStroke(0.5.dp, colors.outlineVariant.copy(alpha = if (dark) 0.6f else 0.35f)),
-        shadowElevation = 3.dp
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(CircleShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(colors.onSurface.copy(alpha = 0.10f), colors.onSurface.copy(alpha = 0.04f))
+                )
+            )
+            .border(1.dp, colors.onSurface.copy(alpha = 0.12f), CircleShape)
     ) {
         BoxWithConstraints {
             val barPaddingPx = with(LocalDensity.current) { TAB_BAR_PADDING.roundToPx() }
@@ -113,11 +110,6 @@ fun GroupTabBar(
     }
 }
 
-/**
- * Lays the tabs out in a row. If every tab fits in an equal share of [availablePx] they all get
- * that share; otherwise, if they still fit together, the spare space is spread evenly; otherwise
- * they keep their natural width (the parent scrolls).
- */
 @Composable
 private fun EqualOrNaturalTabsLayout(
     availablePx: Int,
@@ -172,8 +164,6 @@ private fun GroupTabItem(
     var size by remember { mutableStateOf(IntSize.Zero) }
     val marginPx = with(LocalDensity.current) { SELECTED_TAB_MARGIN.toPx() }
 
-    // Bring the tab in with some room around it so the pill never ends up flush against the bar's
-    // rounded edge; at the first and last tab the scroll stops at the bar's own inner padding.
     LaunchedEffect(selected, size) {
         if (selected && size != IntSize.Zero) {
             bringIntoView.bringIntoView(
@@ -182,13 +172,16 @@ private fun GroupTabItem(
         }
     }
 
-    // One selectable node: name, count and selected state are announced together.
     Row(
         modifier = Modifier
             .bringIntoViewRequester(bringIntoView)
             .onSizeChanged { size = it }
             .clip(CircleShape)
-            .background(if (selected) colors.primary.copy(alpha = 0.12f) else Color.Transparent)
+            .background(
+                if (selected) Brush.verticalGradient(
+                    listOf(colors.primary.copy(alpha = 0.34f), colors.primary.copy(alpha = 0.18f))
+                ) else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
+            )
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,
@@ -197,7 +190,7 @@ private fun GroupTabItem(
         Text(
             text = group.remarks,
             style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             color = if (selected) colors.primary else colors.onSurfaceVariant,
             maxLines = 1,
             softWrap = false,

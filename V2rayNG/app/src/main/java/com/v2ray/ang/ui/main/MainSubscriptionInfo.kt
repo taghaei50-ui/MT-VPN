@@ -1,7 +1,9 @@
 package com.v2ray.ang.ui.main
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,13 +16,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -36,7 +38,6 @@ import com.v2ray.ang.util.Utils
 
 private const val MILLIS_PER_SECOND = 1000L
 private const val EXPIRY_DATE_PATTERN = "yyyy-MM-dd"
-private const val CARD_ALPHA = 0.97f
 
 /** Locale-neutral values the subscription information box renders. */
 internal data class SubscriptionInfoUiModel(
@@ -78,39 +79,50 @@ internal fun buildSubscriptionInfoUiModel(
 }
 
 /**
- * Fixed box on top of a subscription group showing the account information published by the
- * subscription panel: traffic, expiry date and shortcuts (support link, panel page, update).
+ * کارت شیشه‌ای و کوچیک بالای صفحه برای اطلاعات سابسکریپشن.
+ * - اگه پنل اطلاعات داده باشه: اسم، حجم، زمان، نوار پیشرفت و آیکن‌ها
+ * - اگه [info] خالی باشه: فقط یه نوار باریک با نوشته‌ی «Subscription» و دکمه‌ی رفرش
  */
 @Composable
 internal fun SubscriptionInfoCard(
-    info: SubscriptionUsageInfo,
+    info: SubscriptionUsageInfo?,
     fallbackTitle: String,
     onOpenLink: (String) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val model = remember(info) { buildSubscriptionInfoUiModel(info, System.currentTimeMillis()) }
+    val model = remember(info) { info?.let { buildSubscriptionInfoUiModel(it, System.currentTimeMillis()) } }
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(20.dp)
 
-    Surface(
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        shape = MaterialTheme.shapes.medium,
-        // Almost opaque: the list scrolls underneath without showing through readably.
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = CARD_ALPHA),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(colors.primary.copy(alpha = 0.20f), colors.onSurface.copy(alpha = 0.05f))
+                )
+            )
+            .border(1.dp, colors.onSurface.copy(alpha = 0.12f), shape)
     ) {
-        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 10.dp)) {
+        Column(
+            Modifier.padding(
+                start = 14.dp, end = 6.dp, top = 1.dp,
+                bottom = if (model != null) 8.dp else 1.dp
+            )
+        ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = model.title ?: fallbackTitle,
+                    text = if (model == null) "Subscription · $fallbackTitle" else (model.title ?: fallbackTitle),
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                model.supportUrl?.let { url ->
+                model?.supportUrl?.let { url ->
                     CardIconButton(
                         iconRes = if (SubscriptionInfoParser.isTelegramLink(url)) {
                             R.drawable.ic_telegram_24dp
@@ -121,7 +133,7 @@ internal fun SubscriptionInfoCard(
                         onClick = { onOpenLink(url) },
                     )
                 }
-                model.webPageUrl?.let { url ->
+                model?.webPageUrl?.let { url ->
                     CardIconButton(
                         iconRes = R.drawable.ic_about_24dp,
                         contentDescription = stringResource(R.string.sub_info_open_page),
@@ -135,26 +147,28 @@ internal fun SubscriptionInfoCard(
                 )
             }
 
-            // One semantics node for the read-only figures so TalkBack reads them in one go.
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(end = 8.dp)
-                    .semantics(mergeDescendants = true) {}
-            ) {
-                StatsRow(model)
-                model.trafficFraction?.let { fraction ->
-                    Spacer(Modifier.height(4.dp))
-                    LinearProgressIndicator(
-                        progress = { fraction },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .clearAndSetSemantics {},
-                        color = if (model.trafficLow) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    )
+            if (model != null) {
+                // One semantics node for the read-only figures so TalkBack reads them in one go.
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(end = 8.dp)
+                        .semantics(mergeDescendants = true) {}
+                ) {
+                    StatsRow(model)
+                    model.trafficFraction?.let { fraction ->
+                        Spacer(Modifier.height(4.dp))
+                        LinearProgressIndicator(
+                            progress = { fraction },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(3.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .clearAndSetSemantics {},
+                            color = if (model.trafficLow) colors.error else colors.primary,
+                            trackColor = colors.onSurface.copy(alpha = 0.10f),
+                        )
+                    }
                 }
             }
         }
@@ -163,8 +177,8 @@ internal fun SubscriptionInfoCard(
 
 @Composable
 private fun CardIconButton(iconRes: Int, contentDescription: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(32.dp)) {
-        Icon(painterResource(iconRes), contentDescription, Modifier.size(20.dp))
+    IconButton(onClick = onClick, modifier = Modifier.size(28.dp)) {
+        Icon(painterResource(iconRes), contentDescription, Modifier.size(18.dp))
     }
 }
 
@@ -179,7 +193,7 @@ private fun StatsRow(model: SubscriptionInfoUiModel) {
         Text(
             text = stringResource(R.string.sub_info_traffic, model.usedBytes.toTrafficString(), totalText),
             modifier = Modifier.weight(1f, fill = false),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelMedium,
             color = if (model.trafficLow) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -188,7 +202,7 @@ private fun StatsRow(model: SubscriptionInfoUiModel) {
             Spacer(Modifier.size(8.dp))
             Text(
                 text = Utils.formatTimestamp(expireMillis, EXPIRY_DATE_PATTERN),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = if (model.expired) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
             )
